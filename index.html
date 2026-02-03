@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>One Important Question 😏</title>
+
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></script>
+
+  <style>
+    :root {
+      --bg1: #ffd6e7;
+      --bg2: #fff0f6;
+      --card: #ffffffcc;
+      --yes: #ff2f6d;
+      --yesHover: #ff145e;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100svh;
+      display: grid;
+      place-items: center;
+      background: radial-gradient(circle at top, var(--bg2), var(--bg1));
+      font-family: system-ui, sans-serif;
+      overflow: hidden;
+      padding: 16px;
+    }
+
+    #confettiCanvas {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 9999;
+    }
+
+    .card {
+      width: min(720px, 92vw);
+      padding: 26px 22px;
+      background: var(--card);
+      backdrop-filter: blur(12px);
+      border-radius: 22px;
+      text-align: center;
+      box-shadow: 0 18px 60px rgba(0,0,0,.15);
+      animation: float 3s ease-in-out infinite;
+    }
+
+    @keyframes float {
+      0%,100% { transform: translateY(0); }
+      50% { transform: translateY(-6px); }
+    }
+
+    h1 {
+      font-size: clamp(24px, 4vw, 42px);
+      margin: 10px 0 6px;
+    }
+
+    .subtitle {
+      font-size: 15px;
+      opacity: .75;
+      margin-bottom: 16px;
+    }
+
+    .button-zone {
+      position: relative;
+      width: min(520px, 92%);
+      height: 160px;
+      margin: 0 auto;
+      touch-action: none;
+    }
+
+    button {
+      position: absolute;
+      top: 50%;
+      transform: translateY(-50%);
+      padding: 16px 26px;
+      font-size: 18px;
+      font-weight: 800;
+      border-radius: 999px;
+      border: none;
+      cursor: pointer;
+      box-shadow: 0 10px 24px rgba(0,0,0,.14);
+      transition: transform .15s ease, background .15s ease;
+    }
+
+    #yesBtn {
+      left: 16%;
+      background: var(--yes);
+      color: #fff;
+    }
+
+    #yesBtn:hover { background: var(--yesHover); }
+
+    #noBtn {
+      left: 62%;
+      background: #e5e7eb;
+      color: #111827;
+    }
+
+    .hint {
+      font-size: 13px;
+      opacity: .7;
+      margin-top: 10px;
+    }
+
+    .result {
+      display: none;
+      margin-top: 20px;
+      animation: pop .4s ease;
+    }
+
+    .result h2 {
+      font-size: clamp(30px, 5vw, 48px);
+    }
+
+    @keyframes pop {
+      from { transform: scale(.95); opacity: 0; }
+      to { transform: scale(1); opacity: 1; }
+    }
+  </style>
+</head>
+<body>
+
+<canvas id="confettiCanvas"></canvas>
+
+<main class="card">
+  <h1>Shalini, be honest 😌</h1>
+  <div class="subtitle">You already know the right answer…</div>
+
+  <h1>Will you be my Valentine? 💖</h1>
+
+  <section class="button-zone" id="zone">
+    <button id="yesBtn">YES 😍</button>
+    <button id="noBtn">NO 🙈</button>
+  </section>
+
+  <div class="hint" id="hint">
+    ⚠️ Warning: “No” button has attitude problems 😈
+  </div>
+
+  <section class="result" id="result">
+    <h2>HAHA! I KNEW IT 😎💘</h2>
+    <p>You just made my whole day brighter ✨</p>
+    <p>Now you’re officially my Valentine 💕</p>
+  </section>
+</main>
+
+<script>
+  const zone = document.getElementById("zone");
+  const yesBtn = document.getElementById("yesBtn");
+  const noBtn = document.getElementById("noBtn");
+  const result = document.getElementById("result");
+  const hint = document.getElementById("hint");
+  const confettiCanvas = document.getElementById("confettiCanvas");
+
+  function resizeConfettiCanvas() {
+    const dpr = window.devicePixelRatio || 1;
+    confettiCanvas.width = innerWidth * dpr;
+    confettiCanvas.height = innerHeight * dpr;
+    confettiCanvas.style.width = "100vw";
+    confettiCanvas.style.height = "100vh";
+  }
+  resizeConfettiCanvas();
+  window.addEventListener("resize", resizeConfettiCanvas);
+
+  const confettiInstance = confetti.create(confettiCanvas, {
+    resize: false,
+    useWorker: true
+  });
+
+  function fireLove() {
+    confettiInstance({
+      particleCount: 250,
+      spread: 140,
+      startVelocity: 60,
+      origin: { x: 0.5, y: 0.6 }
+    });
+  }
+
+  let yesScale = 1;
+  function growYes() {
+    yesScale = Math.min(2.3, yesScale + 0.12);
+    yesBtn.style.transform = `translateY(-50%) scale(${yesScale})`;
+  }
+
+  function clamp(n, min, max) {
+    return Math.max(min, Math.min(max, n));
+  }
+
+  function moveNo(px, py) {
+    const z = zone.getBoundingClientRect();
+    const b = noBtn.getBoundingClientRect();
+    let dx = (b.left + b.width / 2) - px;
+    let dy = (b.top + b.height / 2) - py;
+    let mag = Math.hypot(dx, dy) || 1;
+    dx /= mag; dy /= mag;
+
+    let newLeft = (b.left - z.left) + dx * 160;
+    let newTop  = (b.top - z.top) + dy * 160;
+
+    newLeft = clamp(newLeft, 0, z.width - b.width);
+    newTop  = clamp(newTop, 0, z.height - b.height);
+
+    noBtn.style.left = newLeft + "px";
+    noBtn.style.top = newTop + "px";
+    noBtn.style.transform = "none";
+
+    growYes();
+  }
+
+  zone.addEventListener("pointermove", e => {
+    const b = noBtn.getBoundingClientRect();
+    const d = Math.hypot(
+      (b.left + b.width / 2) - e.clientX,
+      (b.top + b.height / 2) - e.clientY
+    );
+    if (d < 150) moveNo(e.clientX, e.clientY);
+  });
+
+  yesBtn.addEventListener("click", () => {
+    zone.style.display = "none";
+    hint.style.display = "none";
+    result.style.display = "block";
+    fireLove();
+  });
+</script>
+
+</body>
+</html>
